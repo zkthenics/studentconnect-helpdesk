@@ -1,0 +1,50 @@
+{# signup.html: the sign-up form. Python checks it on the server (app.py),
+   and JavaScript checks it in the browser first (script.js). #}
+{% extends "base.html" %}
+ 
+{% block content %}
+    <section class="form-page">
+        <h1>Create an account</h1>
+        <p>You'll use this account to raise and track help requests.</p>
+
+        {# method="post": send the boxes hidden in the request, not in the address bar.
+           action: send them to the signup route.
+           id: lets script.js find this form. novalidate: switch off the browser's own pop-ups. #}
+        <form method="post" action="{{ url_for('signup') }}" class="form" id="signup-form" novalidate>
+
+            {# One field = a label and its box. The label's for matches the box's id.
+               The box's name is what Python reads with request.form.get("name"). #}
+            <div class="field">
+                <label for="name">Full name</label>
+                {# value puts back what they typed after an error (empty the first time). #}
+                <input id="name" name="name" type="text" maxlength="50" required autocomplete="name" value="{{ name or ''}}">
+            </div>
+
+            <div class="field">
+                <label for="email">Email</label>
+                {# value puts back what they typed after an error (empty the first time). #}
+                <input id="email" name="email" type="email" required autocomplete="email" value="{{ email or ''}}">
+            </div>
+
+            <div class="field">
+                <label for="password">Password</label>
+                {# aria-describedby links the box to the hint, so screen readers read the hint too. #}
+                <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password" aria-describedby="password-hint">
+                <p class="hint" id="password-hint">At least 8 characters, including a number</p>
+            </div>
+
+            <div class="field">
+                <label for="confirm">Confirm password</label>
+                {# Passwords never get a value: they're never sent back to the page. #}
+                <input id="confirm" name="confirm" type="password" required autocomplete="new-password">
+            </div>
+            
+            <button type="submit" class="button">Create account</button>
+        </form>
+    </section>
+{% endblock %}
+            {# An empty list. script.js fills it with one <li> per problem.
+               aria-live="assertive": screen readers read out anything that appears in it. #}
+            {# ✎ #}
+
+            {# ✎ #}

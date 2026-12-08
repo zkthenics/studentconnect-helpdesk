@@ -1,0 +1,259 @@
+/* =====================================================================
+   style.css: how every page of the class project looks.
+   Sections, top to bottom:
+     1. Colour and size variables   4. Header and menu     7. Forms
+     2. Base styles                 5. Buttons             8. Messages
+     3. Keyboard users              6. Home, cards, help   9. Phones (always last)
+   ===================================================================== */
+
+
+/* ---------- 1. Colour and size variables ---------- */
+/* :root means the whole page. Each variable is written once and used with var(--name). */
+:root {
+    --navy: #183b62;/* header and headings */
+    --blue: #1768a8;/* buttons and links */
+    --ink: #203049;/* normal text */
+    --muted: #4a5568;/* hints and small print */
+    --mist: #f4f6fa;/* page background */
+    --white: #ffffff; /* ✎ */
+    --line: #d5dbe5;/* borders */
+    --green: #14613c;/* success text */
+    --green-bg: #e3f4ea;/* success background */
+    --red: #9b1c1c;/* error text */
+    --red-bg: #fbe4e4;/* error background */
+    --radius: 0.5rem;/* the same rounded corners everywhere */
+}
+
+
+/* ---------- 2. Base styles ---------- */
+/* Width includes padding and border, so a 100% wide box never spills over. */
+* {box-sizing: border-box;}
+
+/* The whole page: no gap round the edge, the device's own font, comfortable line spacing. */
+body {
+    margin: 0; /* by default its set to 8px */
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+    font-size: 1rem; /* 16px */
+    line-height: 1.6;
+    color: var(--ink);
+    background: var(--mist);
+}
+
+/* Headings: navy, with tighter line spacing than normal text. */
+h1, h2, h3 { color: var(--navy); line-height: 1.25;}
+h1 {font-size: 2rem; margin: 0 0 1rem;} /* top 0, sides 0, bottom 1rem */
+h2 {font-size: 1.35rem; margin: 0 0 0.75rem;}
+a { color: var(--blue);}
+
+/* Keep content centred and no wider than 64rem, with a gap from the screen edges. */
+.container {
+    width: 100%;
+    max-width: 64rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+}
+
+main.container {
+    padding-top: 2rem;
+    padding-bottom: 3rem;
+}
+
+
+/* ---------- 3. Keyboard users ---------- */
+/* The skip link waits off the screen... */
+/* Skip link button (BEFORE STATE) */
+.skip-link {
+    position: absolute;
+    left: -999px; /* Drags the layer off the edge of your screen: mouse users cant see it */
+    top: 0;
+    background: var(--white);
+    padding: 0.5rem 1rem; /* White fill with button padding T&B: 8PX and L&R: 16PX */
+}
+/* ...and comes back when Tab selects it. */
+/* Focused component Variant (AFTER STATE)*/
+.skip-link:focus { 
+    left: 1rem; /* Bring the layer back onto the page */
+    z-index: 10; /* Brings layer to the front */
+}
+
+
+/* ---------- 4. Header and menu ---------- */
+.site-header {
+    background: var(--navy);
+}
+
+/* The brand on the left, the menu on the right, wrapping onto two lines if there's no room. */
+.nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+}
+
+.brand {
+    color: var(--white);
+    font-weight: 700;
+    font-size: 1.25rem;
+    text-decoration: none;
+}
+
+/* The menu list: items in a row, no bullets, no indent. */
+.nav-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem; /* 0.25rem between rows, 1rem between links */
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.nav-links a { 
+    color: var(--white);
+    text-decoration: none;
+}
+.nav-links a:hover {
+    text-decoration: underline;
+}
+
+
+/* ---------- 5. Buttons ---------- */
+/* Works on <a> and <button>, so links and submit buttons look the same. */
+.button {
+    display: inline-block; /* equivalent of hug, block: is fill-container*/
+    background-color: var(--blue);
+    color: var(--white);
+    border: 2px solid var(--blue);
+    border-radius: var(--radius);
+    padding: 0.6rem 1.2rem;
+    font: inherit; /* inherits body font */
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer; /* Hand icon */
+}
+.button:hover {
+    background: var(--navy);
+    border-color: var(--navy);
+}
+
+.nav-links .login:hover {
+    background-color: var(--mist);    /* custom hover color just for Log in */
+    border-color: var(--mist);
+    color: var(--navy);
+    text-decoration: none;            /* stops .nav-links a:hover from underlining it */
+}
+/* ---------- 6. Home, cards and the help page ---------- */
+.hero {
+    background: var(--white);
+    border-radius: var(--radius);
+    padding: 2.5rem 2rem;
+    margin-bottom: 2rem;
+}
+.hero p {
+    font-size: 1.15rem;
+    max-width: 40rem; 
+}
+
+/* Three equal columns for the feature cards. */
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+}
+
+/* The white box shared by the feature cards and the help cards. */
+.features article, .card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+}
+
+/* The help cards, one under another. */
+.article-list {
+    display: grid;
+    gap: 1rem;
+}
+.article h2 {
+    font-size: 1.15rem;
+}
+
+/* The small pill-shaped category label on each help card. */
+.tag {
+    display: inline-block;
+    margin: 0 0 0.25rem;
+    padding: 0 0.6rem;
+    border-radius: 999px;
+    background: var(--mist);
+    border: 1px solid var(--line);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--ink);
+}
+
+
+/* ---------- 7. Forms ---------- */
+.form-page {
+    max-width: 34rem; /* Forms stay narrow */
+}
+.form { /* one field per row */
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+.field { /* each label close to box */
+    display: grid;
+    gap: 0.3rem;
+}
+label { font-weight: 600;}
+
+/* Every kind of box looks the same, and fills its field. */
+input, textarea {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border: 2px solid #8a94a6;
+    border-radius: var(--radius);
+    background: var(--white);
+    width: 100%;
+}
+
+/* Small grey help text under a box. */
+.hint { color: var(--muted); font-size: 0.9rem; margin: 0;}
+/* script.js adds this class to the character counter when the message is too short. */
+.hint.too-short { /* ✎ */ }
+
+
+/* ---------- 8. Messages ---------- */
+/* Flash messages from Python: the shape they share, then the two colours. */
+.flash {
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    font-weight: 600;
+}
+.flash-error {
+    background: var(--red-bg);
+    color: var(--red);
+}
+.flash-success {
+    background: var(--green-bg);
+    color: var(--green);
+}
+
+/* The list script.js fills with problems: red, with room for the bullets. */
+.form-errors { /* ✎ */ }
+/* When the list has nothing in it, hide it so it takes no space. */
+.form-errors:empty { /* ✎ */ }
+
+
+/* ---------- 9. Phones (last, so these rules win) ---------- */
+/* Only on screens up to 46rem wide (736 pixels). */
+@media (max-width: 46rem) {
+    h1 {
+        font-size: 1.6rem;
+    }
+    .features {grid-template-columns: 1fr;}/* one column: the cards stack */
+    .hero {padding: 1.5rem 1.25rem;}
+}

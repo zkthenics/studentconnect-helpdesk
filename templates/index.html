@@ -1,0 +1,30 @@
+{# index.html: the home page. It fills base.html's content block. #}
+{% extends "base.html" %}
+
+{% block content %}
+    {# The big welcome panel at the top. #}
+    <section class="hero">
+        {# The page's main heading: every page should have exactly one h1. #}
+        <h1>Welcome to StudentConnect</h1>
+        <p>Get help from student services with IT, staff, finance, wellbeing and careers, all in one place.</p>
+
+        {# A link that looks like a button, taking students to the help articles. #}
+        <a class="button" href="{{url_for('help_page')}}">Get started</a>
+    </section>
+
+    {# Three cards side by side, each describing one thing the site does. #}
+    <section class="features">
+        <article>
+            <h2>Find answers</h2>
+            <p>Search the help articles to sort out common problems.</p>
+        </article>
+        <article>
+            <h2>Raise a request</h2>
+            <p>Ask IT, finance, wellbeing or carerrs for help</p>
+        </article>
+        <article>
+            <h2>Track progress</h2>
+            <p>See updates on your request as they happen</p>
+        </article>
+    </section>
+{% endblock %}
