@@ -31,6 +31,7 @@
 
                 {% if session.user_id %}
                     <li><a href="{{ url_for('account')}}">My account</a></li>
+                    <li><a href="{{ url_for('settings')}}">Settings</a></li>
                     <li><a href="{{ url_for('logout') }}">Log out</a></li>
                 {% else %}
                     <li><a class="button small" href="{{url_for('signup')}}">Sign up</a></li>

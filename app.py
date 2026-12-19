@@ -426,6 +426,14 @@ def account():
         flash("Please log in to see that page.", "error")
         return redirect(url_for('login'))
     return render_template('account.html')
+
+# Your turn - extension
+@app.route('/settings')
+def settings():
+    if "user_id" not in session:
+        flash("Please log in to see that page.", "error")
+        return redirect(url_for('login'))
+    return render_template('settings.html')
 # ---------------------------------------------------------------------
 # START THE SERVER
 # These lines only run when you start this file yourself (python3 app.py),
