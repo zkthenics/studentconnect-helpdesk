@@ -5,8 +5,8 @@
         {# method="post": send the boxes hidden in the request, not in the address bar.
            action: send them to the signup route.
            id: lets script.js find this form. novalidate: switch off the browser's own pop-ups. #}
-        <form method="post" action="{{ url_for('login') }}" class="form" id="login-form" novalidate>
-
+        <form method="post" action="{{ url_for('login') }}" class="form forlogin" id="login-form" novalidate>
+            <div class="field">
                 <label for="email">Email</label>
                 {# value puts back what they typed after an error (empty the first time). #}
                 <input id="email" name="email" type="email" required autocomplete="email" value="{{ email or ''}}">
@@ -20,6 +20,13 @@
             </div>
 
             <button type="submit" class="button">Log In</button>
+
+            <div class="account">
+                <p>Don't have an account?</p>
+                <a href="{{ url_for('signup')}}">Sign up</a>
+            </div>
+
+            <ul class="form-errors" id="login-errors" aria-live="assertive"></ul>
         </form>
     </section>
 {% endblock %}

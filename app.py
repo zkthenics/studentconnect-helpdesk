@@ -17,16 +17,36 @@
 # ---------------------------------------------------------------------
 
 # Bring in the six Flask tools this file uses.
-from flask import Flask, render_template, request, redirect, url_for, flash
+import sqlite3
+from flask import Flask, render_template, request, redirect, url_for, flash, session 
+
+# from - Tells Python where to look for a specific tool instead of loading a massive library
+# werkzeug.security:
+# werkzeug - hidden engine that powers Flask (automatically installed when you installed Flask)
+# .security - specific toolbox inside werkzeug that handles password protection 
+
+# import - tells Python to pull the next two functions into app.py so you can use them
+
+# 1. generate_password_hash - used in signup in "create_user" - shreds a plain password and scrambles it into a long unreadable code
+# to prevent hackers from reading the real password in your database
+
+# 2. check_password_hash - used in login "login()" route - takes the saved hash from your database 
+# and the plain password the user typed, scrambles typed and gives back True (match) /False (wrong password)
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # Create the app. __name__ tells Flask where this file is, so it can
 # find the templates/ and static/ folders that sit next to it.
 app = Flask(__name__)
 
+
 # Flask needs a secret key before flash() can keep a message between pages.
 # A real website keeps this secret out of the code.
 app.secret_key = "dev-only-we-will-remove-this-later"
 
+# Plain constant holding the file name
+# ALL CAPS means you only type the name once
+# get_db() uses it to open that exact file in your project folder
+DATABASE = "studentconnect.db"
 
 # ---------------------------------------------------------------------
 # PART 2: THE RULES
@@ -39,9 +59,109 @@ MIN_PASSWORD_LENGTH = 8     # the shortest password allowed
 MIN_MESSAGE_LENGTH = 10     # the shortest contact message allowed
 MAX_MESSAGE_LENGTH = 500    # the longest contact message allowed
 
+# PART 3: THE DATABASE
+# Every database function has the same shape:
+# open a connection, send the SQL, save (commit) if it changed something, close.
+# ---------------------------------------------------------------------
+
+# Opens the database, every other database function calls it
+def get_db():
+    """Open a connection to the database file (SQLite makes the 
+    file if it isn't there)"""
+
+    # DATABASE - Reads your constant at top ("studentconnect.db")
+    # sqlite3.connect(...) - Uses Python's sqlite3 tool to open a live "phone line" to "studentconnect.db"
+    # IF the file doesn't exist yet, SQLite creates an empty one 
+    db = sqlite3.connect(DATABASE) 
+
+    # lets you read columns by name instead of position indexes
+    db.row_factory = sqlite3.Row
+
+    # return - hands that connection to whoever called get_db()
+    # and gets rows it can read by name
+    return db
+
+    
+
+def setup():
+    """Create the tables if they don't exist yet.
+    Safe to run every time the app starts."""
+
+    # calls it and keeps the connection in a variable called db
+    db = get_db()
+
+    # sends one piece of SQL to the database
+    db.execute(""" 
+    -- sql
+        -- Make a new table, only if there isnt one called that already, with the table name
+        CREATE TABLE IF NOT EXISTS users (
+            -- 1. COLUMN NAMES 2. TYPE OF DATA (INTEGERS OR TEXT) 3. CONSTRAINTS
+            -- PRIMARY KEY - IDENTIFIES EACH ROW WITH A UNIQUE KEY
+            id INTEGER PRIMARY KEY AUTOINCREMENT, 
+            -- NOT NULL : Can't be left out
+            name TEXT NOT NULL,
+            -- UNIQUE : one account per email 
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL
+            )
+    -- endsql
+    """)
+
+    # for messages in contact, 
+    # a separate db.execute() because it only runs one SQL sentence at a time
+    db.execute("""
+    -- sql
+        CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT ,
+        name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        course TEXT NOT NULL,
+        message TEXT NOT NULL
+        )
+    -- endsql
+    """)
+
+    db.commit() # save the changes
+    db.close() # hangs up the connection, always close what you open
+
+def create_user(name, email, password):
+    """Save a new account. Only a hash of the password is stored"""
+    db = get_db()
+    # DML: add one row. Each ? is a placeholder, filled from the brackets below in the same order
+    db.execute(
+        # adds a row to the users table
+        "INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)",
+        # tuples of values for the three slots in the same order as the columns
+        (name, email, generate_password_hash(password)),
+    )
+
+    db.commit()
+    db.close()
+
+def find_user(email):
+    """Return the account with this email, as a row, or None if there isn't one"""
+    db = get_db()
+
+    user = db.execute(" SELECT * FROM users WHERE email = ?", (email,)).fetchone()
+
+    db.close()
+
+    return user
+
+def create_message(name, email, course, message):
+    """Save the account details and message sent in contact us form"""
+    db = get_db()
+    db.execute(
+        "INSERT INTO messages (name, email, course, message) VALUES (?, ?, ?, ?)",
+        (name, email, course, message),
+    )
+
+    db.commit()
+    db.close()
+
 
 # ---------------------------------------------------------------------
-# PART 3: THE CHECKING FUNCTIONS
+# PART 4: THE CHECKING FUNCTIONS
 # Each function is given what the user typed and RETURNS what it found.
 # It doesn't print anything: the route that called it decides what to do.
 # ---------------------------------------------------------------------
@@ -71,12 +191,6 @@ def email_error(email):
 
     return None
 
-USERS = {
-    "zaksayfurrahman@gmail.com": {
-        "name": "Zakariyyah Sayfurrahman",
-        "password": "zakariyyah1234",
-    },
-}
 
 def validate_signup(name, email, password, confirm):
     """Check the sign-up form. Return a list of problems: an empty list means it's fine."""
@@ -93,17 +207,13 @@ def validate_signup(name, email, password, confirm):
     problem = email_error(email) # a message, or None
     if problem is not None:
         errors.append(problem)
-
-    # Rule 3: block duplicated emails
-    elif email in USERS:
-        errors.append("An account with that email already exists.")
     
-    # Rule 4: the password must be long enough and contain a number.
+    # Rule 3: the password must be long enough and contain a number.
     problem = password_error(password) # a message, or None
     if problem is not None:
         errors.append(problem)
 
-    # Rule 5: the two password boxes must match.
+    # Rule 4: the two password boxes must match.
     if password != confirm:
         errors.append("The two passwords don't match. Type them again.")
 
@@ -149,16 +259,9 @@ def validate_login(email, password):
     if errors:
         return errors
 
-    # 3. Credential matching against USERS
-    if email not in USERS: # email check first
-        errors.append("No account found with that email address.")
-    # password check next: getting value of password key and comparing it to password written from the arguments
-    elif USERS[email]["password"] != password: 
-        errors.append("Incorrect password. Please try again.")
-
     return errors
 # ---------------------------------------------------------------------
-# PART 4: THE DATA
+# PART 5: THE DATA
 # A list (square brackets) of dictionaries (curly brackets).
 # Each dictionary is one help article, with three keys.
 # ---------------------------------------------------------------------
@@ -203,7 +306,7 @@ ARTICLES = [
 # more than one dict, needs comma after closing curly bracket
 
 # ---------------------------------------------------------------------
-# PART 5: THE ROUTES
+# PART 6: THE ROUTES
 # A route joins an ADDRESS (like /help) to a FUNCTION.
 # When the browser asks for that address, Flask runs the function,
 # and whatever the function RETURNS is what the browser gets back.
@@ -237,6 +340,11 @@ def signup():
         # 2. Check everything. We get back a list of problems.
         errors = validate_signup(name, email, password, confirm)
 
+        if not errors and find_user(email) is not None:
+            errors.append("There's already an account with email. Try logging in.")
+            email = ""
+
+
         # 3. Problems? Flash each one in red, and show the form again with their typing kept.
 
         if errors:
@@ -244,14 +352,10 @@ def signup():
                 flash(error, "error")
             return render_template("signup.html", name=name, email=email)
 
-        USERS[email] = {
-            "name": name,
-             "password": password,
-            }
-
+        create_user(name,email,password)
         # 4. No problems: a green message, then send the browser to the home page.
-        flash("Account created! Please log in.", "success")
-        return redirect(url_for("login"))
+        flash("Account created!", "success")
+        return redirect(url_for("home"))
 
     # Not a POST, so it's a GET: the user just opened the page. Show the empty form.
     return render_template("signup.html")
@@ -274,7 +378,8 @@ def contact():
             for error in errors:
                 flash(error, "error")
             return render_template("contact.html", name=name, email=email, course=course, message=message)
-            
+
+        create_message(name, email, course, message)
         flash("Thanks we've got your message.", "success")
         return redirect(url_for("home"))
 
@@ -289,30 +394,44 @@ def login():
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
 
-        # 2. Check rules
-        errors = validate_login(email, password)
+        # finds the user immediately after reading the boxes and if 
+        # if box is empty or mistyped find_user(email) returns None 
+        user = find_user(email)
 
-        # 3. Mistakes? Flash red, reload login form with email kept
-        if errors:
-            for error in errors:
-                flash(error, "error")
+        # Check, and flashes the error message, returning the login again 
+        if user is None or not check_password_hash(user["password_hash"], password):
+            flash("That email and password don't match. Please try again.", "error")
             return render_template("login.html", email=email)
 
-        # Valid! Grab saved name from USERS and greet them
-        user_name = USERS[email]["name"]
-        flash(f"Welcome back! {user_name}", "success")
+        # Remember who's logged in, until they log out
+        session["user_id"] = user["id"]
+        session["name"] = user["name"]
+
+        # Grab the name from column name for "name" in the users table 
+        flash(f"Welcome back! {user["name"]}", "success")
         return redirect(url_for('home'))
 
     # GET: user just opened /login
     return render_template("login.html")
 
+@app.route('/logout')
+def logout():
+    session.clear()
+    flash("You've logged out.", "success")
+    return redirect(url_for("account"))
 
-
+@app.route('/account')
+def account():
+    if "user_id" not in session:
+        flash("Please log in to see that page.", "error")
+        return redirect(url_for('login'))
+    return render_template('account.html')
 # ---------------------------------------------------------------------
 # START THE SERVER
 # These lines only run when you start this file yourself (python3 app.py),
 # not when another program imports it.
 # ---------------------------------------------------------------------
 if __name__ == "__main__":
+    setup()
     app.run(debug=True, port=5001)
 

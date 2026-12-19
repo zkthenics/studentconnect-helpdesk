@@ -10,7 +10,7 @@
                 <div class="article-list">
                         {# Repeat everything up to endfor once for each article. #}
                         {% for article in articles %} {# repeats everything once per article #}
-                                {% if article.category == "IT"%}
+                                
                                         <article class="card article">
                                                 {# article.category means the dictionary's "category" value. #}
                                                 {# dictionary's key e.g "category", so prints the value #}
@@ -19,7 +19,7 @@
                                                 <h2>{{ article.title }}</h2>
                                                 <p>{{ article.body }}</p>
                                         </article>
-                                {% endif %}
+                                
                         {% endfor %}
                 </div>
         </section>

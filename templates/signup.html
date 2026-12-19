@@ -38,13 +38,14 @@
                 {# Passwords never get a value: they're never sent back to the page. #}
                 <input id="confirm" name="confirm" type="password" required autocomplete="new-password">
             </div>
-            
+            {# An empty list. script.js fills it with one <li> per problem.
+            aria-live="assertive": screen readers read out anything that appears in it. #}
+            <p id="signup-count" class="hint count"></p>
+            <ul class="form-errors" id="signup-errors" aria-live="assertive"></ul>
+
+            {# ✎ #}
             <button type="submit" class="button">Create account</button>
         </form>
     </section>
 {% endblock %}
-            {# An empty list. script.js fills it with one <li> per problem.
-               aria-live="assertive": screen readers read out anything that appears in it. #}
-            {# ✎ #}
 
-            {# ✎ #}

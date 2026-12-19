@@ -19,7 +19,12 @@
 
             <div class="field">
                 <label for="course">Course</label>
-                <input id="course" name="course" type="text" required autocomplete="course" value="{{ course or ''}}" placeholder="Enter your course">
+                <select name="course" id="course">
+                    <option value="">--Choose your course --</option>
+                    <option value="Data-analytics" {% if course == "Data-analytics"%}selected{% endif %}>Data Analytics</option>
+                    <option value="Software-development" {% if course == "Software-development"%}selected{% endif %}>Software Development</option>
+                </select>
+
             </div>         
 
             <div class="field">
@@ -28,10 +33,13 @@
                 <textarea name="message" id="message" rows="6" minlength="10" maxlength="500" required aria-describedby="message-hint message-count">{{ message or ''}}</textarea>
                 <p class="hint" id="message-hint">Between 10 and 500 characters</p>
                 {# script.js updates this as they type. #}
-                <p class="hint" id="message-count">0 / 500</p>         
+                <p class="hint" id="message-count">0 / 500</p>
+
+                <ul class="form-errors" id="contact-errors" aria-live="assertive"></ul>         
             </div>
 
             <button type="submit" class="button">Send message</button>
+            
         </form>
     </section>
 {% endblock %}

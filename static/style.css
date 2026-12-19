@@ -138,12 +138,25 @@ main.container {
     border-color: var(--navy);
 }
 
-.nav-links .login:hover {
-    background-color: var(--mist);    /* custom hover color just for Log in */
+/* Base style for both navbar buttons */
+.nav-links .login,
+.nav-links .small {
+    padding: 0.35rem 0.8rem;
+    font-size: 0.9rem;
+    background-color: var(--white);    /* custom hover color just for Log in */
+    border-color: var(--white);
+    color: var(--navy);
+}
+
+/* Shared hover state for both buttons */
+.nav-links .login:hover,
+.nav-links .small:hover {
+    background-color: var(--mist);
     border-color: var(--mist);
     color: var(--navy);
-    text-decoration: none;            /* stops .nav-links a:hover from underlining it */
+    text-decoration: none; /* Stops .nav-links a:hover from underlining */
 }
+
 /* ---------- 6. Home, cards and the help page ---------- */
 .hero {
     background: var(--white);
@@ -210,7 +223,7 @@ main.container {
 label { font-weight: 600;}
 
 /* Every kind of box looks the same, and fills its field. */
-input, textarea {
+input, textarea, select{
     font: inherit;
     padding: 0.55rem 0.7rem;
     border: 2px solid #8a94a6;
@@ -219,10 +232,15 @@ input, textarea {
     width: 100%;
 }
 
+
+
 /* Small grey help text under a box. */
 .hint { color: var(--muted); font-size: 0.9rem; margin: 0;}
 /* script.js adds this class to the character counter when the message is too short. */
-.hint.too-short { /* ✎ */ }
+.hint.too-short {
+    color: var(--red);
+    font-weight: 600;
+}
 
 
 /* ---------- 8. Messages ---------- */
@@ -242,12 +260,37 @@ input, textarea {
     color: var(--green);
 }
 
+.account {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: -0.25rem;
+}
+
+.account p {
+    margin: 0;
+}
+.form .forlogin {
+    gap: 0.3rem;
+}
+
 /* The list script.js fills with problems: red, with room for the bullets. */
-.form-errors { /* ✎ */ }
+.form-errors {
+    color: var(--red);
+    font-weight: 600;
+    margin: 0;
+    padding-left: 1.2rem;
+}
 /* When the list has nothing in it, hide it so it takes no space. */
-.form-errors:empty { /* ✎ */ }
+.form-errors:empty {
+    display: none;
+}
 
-
+.nav-name {
+    color: var(--white);
+    font-weight: 550;
+    margin-right: 16px;
+}
 /* ---------- 9. Phones (last, so these rules win) ---------- */
 /* Only on screens up to 46rem wide (736 pixels). */
 @media (max-width: 46rem) {
@@ -256,4 +299,10 @@ input, textarea {
     }
     .features {grid-template-columns: 1fr;}/* one column: the cards stack */
     .hero {padding: 1.5rem 1.25rem;}
+}
+
+@media (min-width: 640px) {
+    .card-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
