@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Staff accounts</h1>
+
+<section class="card">
+    <h2>Current staff</h2>
+    <ul>
+        {% for person in staff %}
+            <li>{{ person.name }} ({{ person.email }})</li>
+        {% else %}
+            <li>No staff accounts yet.</li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="card form-page">
+    <h2>Add a member of staff</h2>
+    <form method="post" action="{{ url_for('admin_staff') }}" class="form">
+        <div class="field">
+            <label for="name">Full name</label>
+            <input id="name" name="name" type="text" maxlength="50" required>
+        </div>
+        <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" required>
+        </div>
+        <div class="field">
+            <label for="password">Starting password</label>
+            <input id="password" name="password" type="password" minlength="8" required autocomplete="new-password">
+        </div>
+        <button type="submit" class="button">Create staff account</button>
+    </form>
+</section>
+{% endblock %}

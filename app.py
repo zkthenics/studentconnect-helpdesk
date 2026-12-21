@@ -469,6 +469,43 @@ def tutor():
         return redirect(url_for("home"))
     return render_template("tutor.html")
 
+@app.route("/admin/staff", methods=["GET", "POST"])
+def admin_staff():
+    # Safety guard gate
+    if session.get("role") != "admin":
+        flash("Only admins can see that page.", "error")
+        return redirect(url_for("home"))
+
+    # POST 
+    if request.method == "POST":
+        name = request.form.get("name", "").strip()
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+
+        errors = validate_signup(name, email, password, password)
+        if not errors and find_user(email) is not None:
+            errors.append("There's already an account with that email.")
+
+        if errors:
+            for error in errors:
+                flash(error, "error")
+        else:
+            create_user(name, email, password, role="staff")
+            flash(f"Staff account created for {name}.", "success")
+        return redirect(url_for("admin_staff"))
+    
+    db = get_db()
+    # Python will run this SQL query and saves the list of staff rows in variable staff
+    staff = db.execute("SELECT name, email FROM users WHERE role = 'staff' ORDER BY name").fetchall()
+    db.close()
+
+    # passes the staff list into the HTML template
+    return render_template("admin_staff.html", staff=staff)
+
+
+
+    
+
 # ---------------------------------------------------------------------
 # START THE SERVER
 # These lines only run when you start this file yourself (python3 app.py),

@@ -30,6 +30,9 @@ the messages) and one gap, {% block content %}, that each page fills.
                     {% if session.role == "tutor" %}
                         <li><a href="{{ url_for('tutor') }}">Tutor</a></li>  
                     {% endif %}
+                    {% if session.role == "admin" %}
+                        <li><a href="{{ url_for('admin_staff') }}">Staff accounts</a></li>
+                    {% endif %}
                 {% endif %}
 
                 <li><a href="{{url_for('home')}}">Home</a></li>

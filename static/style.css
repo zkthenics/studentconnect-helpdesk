@@ -204,6 +204,9 @@ main.container {
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 1.25rem 1.5rem;
+    margin-bottom: 5px;
+    width: 100%;
+    max-width: 34rem;
 }
 
 /* The help cards, one under another. */
