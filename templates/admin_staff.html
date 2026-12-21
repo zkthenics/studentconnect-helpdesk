@@ -4,6 +4,7 @@
 
 <section class="card">
     <h2>Current staff</h2>
+    <p>{{ staff|length}} staff accounts</p>
     <ul>
         {% for person in staff %}
             <li>{{ person.name }} ({{ person.email }})</li>
