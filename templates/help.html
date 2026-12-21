@@ -1,26 +1,26 @@
 {# help.html: the help page. It shows one card for every article in ARTICLES. #}
-{% extends "base.html" %} 
-
+{% extends "base.html" %}
 {% block content %}
-        <section>
-                <h1>Help articles</h1>
-                <p>Find answers to common questions. Can't find the answer? Use the Contact page.</p>
-
-                {# The cards sit in a list, one under another. #}
-                <div class="article-list">
-                        {# Repeat everything up to endfor once for each article. #}
-                        {% for article in articles %} {# repeats everything once per article #}
-                                
-                                        <article class="card article">
-                                                {# article.category means the dictionary's "category" value. #}
-                                                {# dictionary's key e.g "category", so prints the value #}
-                                                {# {{}} double curly braces is for output: prints something #}
-                                                <p class="tag">{{ article.category }}</p> 
-                                                <h2>{{ article.title }}</h2>
-                                                <p>{{ article.body }}</p>
-                                        </article>
-                                
-                        {% endfor %}
-                </div>
-        </section>
+    <section>
+        <h1>Help articles</h1>
+        <p>
+            Find answers to common questions. Can't find the answer? Use the Contact
+            page.
+        </p>
+        {# The cards sit in a list, one under another. #}
+        <div class="article-list">
+            {# Repeat everything up to endfor once for each article. #}
+            {% for article in articles %}
+                {# repeats everything once per article #}
+                <article class="card article">
+                    {# article.category means the dictionary's "category" value. #} {#
+            dictionary's key e.g "category", so prints the value #} {# {{}}
+            double curly braces is for output: prints something #}
+                    <p class="tag">{{ article.category }}</p>
+                    <h2>{{ article.title }}</h2>
+                    <p>{{ article.body }}</p>
+                </article>
+            {% endfor %}
+        </div>
+    </section>
 {% endblock %}

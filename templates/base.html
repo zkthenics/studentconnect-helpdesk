@@ -1,8 +1,8 @@
 {# =================================================================
-   base.html: the layout that EVERY page shares.
-   It has the parts that never change (the head, the header and menu,
-   the messages) and one gap, {% block content %}, that each page fills.
-   ================================================================= #}
+base.html: the layout that EVERY page shares.
+It has the parts that never change (the head, the header and menu,
+the messages) and one gap, {% block content %}, that each page fills.
+================================================================= #}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -23,6 +23,13 @@
             <ul class="nav-links">
                 {% if session.user_id %}
                     <li class="nav-name">{{ session.name }}</li>
+                    <li><a href="{{ url_for('account')}}">My account</a></li>
+                    {% if session.role == "staff" %}
+                        <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>  
+                    {% endif %}            
+                    {% if session.role == "tutor" %}
+                        <li><a href="{{ url_for('tutor') }}">Tutor</a></li>  
+                    {% endif %}
                 {% endif %}
 
                 <li><a href="{{url_for('home')}}">Home</a></li>
@@ -30,7 +37,6 @@
                 <li><a href="{{url_for('contact')}}">Contact</a></li>
 
                 {% if session.user_id %}
-                    <li><a href="{{ url_for('account')}}">My account</a></li>
                     <li><a href="{{ url_for('settings')}}">Settings</a></li>
                     <li><a href="{{ url_for('logout') }}">Log out</a></li>
                 {% else %}
