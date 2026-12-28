@@ -66,7 +66,7 @@ if (signupForm) {
         // let (not const) because hasNumber will change
         let hasNumber = false
         for (character of password) {
-            if (Number(character)) {
+            if (character >= "0" && character <= "9") {
                 hasNumber = true
             }
         }

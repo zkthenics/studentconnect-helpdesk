@@ -252,24 +252,6 @@ def validate_contact(name, email, course, message):
     return errors
 
 
-def validate_login(email, password):
-    errors = []
-
-    # 1. Format check
-    problem = email_error(email)
-    if problem is not None:
-        errors.append(problem)
-
-    # 2. Blank password check
-    if password == "":
-        errors.append("Please enter a password.")
-
-    # Stop early if basic checks fialed
-    if errors:
-        return errors
-
-    return errors
-
 
 # ---------------------------------------------------------------------
 # PART 5: THE DATA
@@ -354,7 +336,7 @@ def signup():
         errors = validate_signup(name, email, password, confirm)
 
         if not errors and find_user(email) is not None:
-            errors.append("There's already an account with email. Try logging in.")
+            errors.append("There's already an account with that email. Try logging in.")
             email = ""
 
         # 3. Problems? Flash each one in red, and show the form again with their typing kept.
@@ -435,7 +417,7 @@ def login():
 def logout():
     session.clear()
     flash("You've logged out.", "success")
-    return redirect(url_for("account"))
+    return redirect(url_for("home"))
 
 
 @app.route("/account")

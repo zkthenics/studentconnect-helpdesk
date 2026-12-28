@@ -13,3 +13,4 @@
 | (17 Dec 2026) | v0.6 | Accounts saved in SQLite with hashed passwords; duplicate emails refused | app.py |
 | (17 Dec 2026) | v0.6.2 | Own extension: log-in page checks the email and password against the database with check_password_hash | app.py |
 | (19 Dec 2026) | v0.8 | Sessions: the app remembers who's logged in; log out; private account page | app.py, base.html, account.html, style.css |
+| (28 Dec 2026) | v0.9.1 | Fix: log out goes to the home page; a password whose only digit is 0 is accepted in JavaScript; unused validate_login() removed | app.py, static/script.js, static/style.css, templates/base.html |

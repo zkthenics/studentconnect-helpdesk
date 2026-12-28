@@ -4,6 +4,8 @@
 
 <section class="card">
     <h2>Current staff</h2>
+    {# |length is a Jinja filter: it counts the items in the list 
+    and | means pass the value on the left through the filder on the right#}
     <p>{{ staff|length}} staff accounts</p>
     <ul>
         {% for person in staff %}

@@ -301,7 +301,7 @@ select {
 .account p {
     margin: 0;
 }
-.form .forlogin {
+.form.forlogin {
     gap: 0.3rem;
 }
 
